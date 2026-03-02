@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Space Geometry Adventure — Grade 2</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --void: #03060f;
+  --deep: #070d1f;
+  --panel: #0c1530;
+  --panel2: #111d3a;
+  --border: rgba(80,120,255,0.25);
+  --gold: #f5c518;
+  --cyan: #00e5ff;
+  --green: #00ff88;
+  --red: #ff3355;
+  --purple: #a855f7;
+  --blue: #3b82f6;
+  --orange: #ff8800;
+  --pink: #ff2d96;
+  --text: #d0dff8;
+  --muted: #5a7aaa;
+  --correct-bg: rgba(0,255,136,0.12);
+  --correct-border: #00ff88;
+  --wrong-bg: rgba(255,51,85,0.15);
+  --wrong-border: #ff3355;
+}
+
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  background: var(--void);
+  font-family: 'Rajdhani', sans-serif;
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+#cosmos {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(ellipse 60% 50% at 15% 20%, rgba(88,28,220,0.2) 0%, transparent 70%),
+    radial-gradient(ellipse 40% 60% at 85% 75%, rgba(0,90,200,0.2) 0%, transparent 70%),
+    radial-gradient(ellipse 30% 40% at 50% 50%, rgba(255,45,150,0.07) 0%, transparent 60%),
+    var(--void);
+}
+
+#starCanvas { position:fixed; inset:0; z-index:0; pointer-events:none; }
+
+.wrap { position:relative; z-index:1; max-width:1080px; margin:0 auto; padding:24px 20px 60px; }
+
+/* HERO */
+.hero { text-align:center; padding:48px 20px 36px; }
+.rocket-anim { font-size:4.5rem; display:block; margin-bottom:12px; animation:rocketFloat 4s ease-in-out infinite; filter:drop-shadow(0 0 20px rgba(0,229,255,0.6)); }
+@keyframes rocketFloat { 0%,100%{transform:translateY(0) rotate(-8deg);} 50%{transform:translateY(-18px) rotate(8deg);} }
+.hero-title { font-family:'Orbitron',monospace; font-size:clamp(2rem,5.5vw,3.8rem); font-weight:900; line-height:1.05;
+  background:linear-gradient(120deg,var(--gold) 0%,var(--cyan) 50%,var(--pink) 100%);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+  filter:drop-shadow(0 0 30px rgba(0,229,255,0.35)); letter-spacing:1px; }
+.hero-sub { font-family:'Orbitron',monospace; font-size:.8rem; letter-spacing:5px; color:var(--cyan); margin-top:10px; opacity:.75; }
+.cadet-badge { display:inline-flex; align-items:center; gap:8px; margin-top:18px;
+  background:linear-gradient(135deg,rgba(168,85,247,.2),rgba(59,130,246,.2));
+  border:1px solid rgba(168,85,247,.5); border-radius:40px; padding:7px 22px;
+  font-family:'Orbitron',monospace; font-size:.7rem; color:var(--purple); letter-spacing:2px; }
+
+/* PROGRESS */
+.progress-wrap { margin:20px 0 32px; background:var(--panel); border:1px solid var(--border); border-radius:14px;
+  padding:16px 20px; display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+.progress-label { font-family:'Orbitron',monospace; font-size:.7rem; color:var(--muted); letter-spacing:2px; white-space:nowrap; }
+.progress-track { flex:1; min-width:120px; height:8px; background:rgba(255,255,255,.07); border-radius:99px; overflow:hidden; }
+.progress-fill { height:100%; width:0%; background:linear-gradient(90deg,var(--cyan),var(--purple)); border-radius:99px; transition:width .4s ease; box-shadow:0 0 10px var(--cyan); }
+.progress-num { font-family:'Orbitron',monospace; font-size:.85rem; color:var(--cyan); white-space:nowrap; }
+
+/* MISSION */
+.mission { margin-bottom:36px; animation:fadeUp .5s ease both; }
+@keyframes fadeUp { from{opacity:0;transform:translateY(20px);} to{opacity:1;transform:translateY(0);} }
+.mission-head { display:flex; align-items:center; gap:14px; padding:13px 20px;
+  background:linear-gradient(90deg,rgba(168,85,247,.18) 0%,rgba(59,130,246,.1) 60%,transparent 100%);
+  border-left:4px solid var(--gold); border-radius:0 14px 14px 0; margin-bottom:16px; }
+.mission-icon { font-size:2rem; flex-shrink:0; }
+.mission-title { font-family:'Orbitron',monospace; font-size:.95rem; color:var(--gold); font-weight:700; letter-spacing:.5px; }
+.mission-desc { font-size:.72rem; color:var(--cyan); letter-spacing:2px; opacity:.8; margin-top:2px; }
+.mission-tag { background:rgba(245,197,24,.12); border:1px solid rgba(245,197,24,.35); border-radius:20px;
+  padding:4px 13px; font-family:'Orbitron',monospace; font-size:.62rem; color:var(--gold); white-space:nowrap; margin-left:auto; }
+
+/* CARD */
+.card { background:linear-gradient(135deg,rgba(11,19,45,.95),rgba(16,26,55,.9)); border:1px solid var(--border);
+  border-radius:18px; padding:22px; position:relative; overflow:hidden; }
+.card::after { content:''; position:absolute; top:0; left:0; right:0; height:1px;
+  background:linear-gradient(90deg,transparent,var(--cyan),transparent); }
+
+/* GRIDS */
+.g3 { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+.g2 { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+
+/* SHAPE CELL */
+.shape-cell { background:rgba(255,255,255,.03); border:1px solid var(--border); border-radius:14px;
+  padding:16px 10px 12px; display:flex; flex-direction:column; align-items:center; gap:10px; transition:border-color .25s; }
+.shape-cell:focus-within { border-color:var(--cyan); }
+.shape-cell svg { filter:drop-shadow(0 0 8px currentColor); }
+
+.ans-input { width:100%; background:rgba(0,229,255,.06); border:none; border-bottom:2px solid var(--gold);
+  border-radius:5px 5px 0 0; color:var(--green); font-family:'Orbitron',monospace; font-size:.72rem;
+  text-align:center; padding:5px 4px; outline:none; transition:border-color .2s,background .2s; }
+.ans-input:focus { background:rgba(0,229,255,.12); border-bottom-color:var(--cyan); }
+.ans-input.correct { border-bottom-color:var(--green)!important; background:var(--correct-bg)!important; color:var(--green); }
+.ans-input.wrong   { border-bottom-color:var(--red)!important; background:var(--wrong-bg)!important; color:var(--red); animation:shake .35s ease; }
+
+.t-input { width:55px; background:rgba(0,229,255,.06); border:none; border-bottom:2px solid var(--gold);
+  border-radius:4px 4px 0 0; color:var(--green); font-family:'Orbitron',monospace; font-size:.82rem;
+  text-align:center; padding:4px; outline:none; transition:all .2s; }
+.t-input:focus { background:rgba(0,229,255,.12); border-bottom-color:var(--cyan); }
+.t-input.correct { border-bottom-color:var(--green)!important; background:var(--correct-bg)!important; color:var(--green); }
+.t-input.wrong   { border-bottom-color:var(--red)!important; background:var(--wrong-bg)!important; color:var(--red); animation:shake .35s ease; }
+
+@keyframes shake { 0%,100%{transform:translateX(0);} 20%{transform:translateX(-6px);} 40%{transform:translateX(6px);} 60%{transform:translateX(-4px);} 80%{transform:translateX(4px);} }
+
+/* CHOICES */
+.choices { display:flex; flex-direction:column; gap:5px; width:100%; }
+.choice { background:rgba(255,255,255,.04); border:1px solid rgba(80,120,255,.25); border-radius:8px;
+  padding:5px 10px; color:var(--muted); font-family:'Rajdhani',sans-serif; font-size:.78rem; font-weight:600;
+  cursor:pointer; transition:all .18s; text-align:center; letter-spacing:.3px; }
+.choice:hover:not(.locked) { background:rgba(0,229,255,.1); border-color:var(--cyan); color:var(--cyan); transform:translateY(-1px); }
+.choice.correct { background:var(--correct-bg)!important; border-color:var(--correct-border)!important; color:var(--green)!important; font-weight:700; box-shadow:0 0 12px rgba(0,255,136,0.25); }
+.choice.wrong   { background:var(--wrong-bg)!important; border-color:var(--wrong-border)!important; color:var(--red)!important; font-weight:700; box-shadow:0 0 12px rgba(255,51,85,0.3); animation:shake .35s ease; }
+.choice.reveal-correct { background:var(--correct-bg)!important; border-color:var(--correct-border)!important; color:var(--green)!important; opacity:.6; }
+.choice.locked { cursor:default!important; }
+
+/* ID CELL */
+.id-cell { background:rgba(255,255,255,.03); border:1px solid var(--border); border-radius:14px;
+  padding:14px 10px; display:flex; flex-direction:column; align-items:center; gap:10px; transition:border-color .25s,box-shadow .25s; }
+.id-cell.answered-correct { border-color:var(--green); box-shadow:0 0 14px rgba(0,255,136,.15); }
+.id-cell.answered-wrong   { border-color:var(--red); }
+
+/* COMPARE */
+.compare-pair { background:rgba(255,255,255,.03); border:1px solid var(--border); border-radius:14px; padding:16px; display:flex; flex-direction:column; gap:10px; }
+.compare-q { font-family:'Orbitron',monospace; font-size:.7rem; color:var(--gold); letter-spacing:.5px; }
+.compare-row { display:flex; justify-content:center; align-items:center; gap:18px; }
+.c-shape { display:flex; flex-direction:column; align-items:center; gap:5px; border:2px solid transparent;
+  border-radius:10px; padding:8px 12px; cursor:pointer; transition:all .2s; }
+.c-shape:hover:not(.locked) { border-color:var(--cyan); background:rgba(0,229,255,.07); }
+.c-shape.correct { border-color:var(--green)!important; background:var(--correct-bg)!important; box-shadow:0 0 14px rgba(0,255,136,.25); }
+.c-shape.wrong   { border-color:var(--red)!important; background:var(--wrong-bg)!important; box-shadow:0 0 14px rgba(255,51,85,.25); animation:shake .35s ease; }
+.c-shape.reveal-correct { border-color:var(--green)!important; background:var(--correct-bg)!important; opacity:.6; }
+.c-shape.locked { cursor:default!important; }
+.c-label { font-size:.65rem; color:var(--muted); }
+.vs { font-family:'Orbitron',monospace; color:var(--pink); font-size:.85rem; font-weight:700; }
+
+/* TABLE */
+.sp-table { width:100%; border-collapse:collapse; }
+.sp-table th { background:linear-gradient(135deg,rgba(168,85,247,.3),rgba(59,130,246,.3)); color:var(--gold);
+  font-family:'Orbitron',monospace; font-size:.68rem; padding:10px 14px; text-align:center;
+  border:1px solid rgba(80,120,255,.25); letter-spacing:1px; }
+.sp-table td { padding:10px 14px; border:1px solid rgba(80,120,255,.18); background:rgba(7,13,31,.6); text-align:center; vertical-align:middle; }
+.sp-table tr:hover td { background:rgba(59,130,246,.08); }
+.td-name { color:var(--cyan); font-weight:700; text-align:left!important; font-size:.9rem; }
+
+/* WORD BANK */
+.word-bank { display:flex; flex-wrap:wrap; gap:8px; margin-top:18px; padding:14px;
+  background:rgba(168,85,247,.08); border:1px dashed rgba(168,85,247,.35); border-radius:12px; justify-content:center; }
+.word-chip { background:rgba(168,85,247,.2); border:1px solid rgba(168,85,247,.4); border-radius:20px;
+  padding:4px 14px; font-size:.75rem; color:#c4b5fd; font-family:'Orbitron',monospace;
+  cursor:pointer; transition:all .2s; }
+.word-chip:hover { background:rgba(168,85,247,.45); color:#fff; transform:scale(1.05); }
+
+.divider { display:flex; align-items:center; gap:10px; margin:14px 0 0; opacity:.3; }
+.divider::before,.divider::after { content:''; flex:1; height:1px; background:linear-gradient(90deg,transparent,var(--cyan),transparent); }
+
+/* COLOR BADGES */
+.color-badges { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:16px; }
+.c-badge { display:flex; align-items:center; gap:7px; background:rgba(255,255,255,.04);
+  border:1px solid var(--border); border-radius:8px; padding:5px 12px; font-size:.78rem; font-weight:600; }
+.c-dot { width:12px; height:12px; border-radius:50%; flex-shrink:0; }
+
+/* SUBMIT */
+.submit-zone { margin-top:40px; display:flex; flex-direction:column; align-items:center; gap:14px; }
+.submit-btn { display:inline-flex; align-items:center; gap:12px;
+  background:linear-gradient(135deg,#6d28d9,#1d4ed8); border:2px solid var(--gold); border-radius:50px;
+  padding:16px 48px; font-family:'Orbitron',monospace; font-size:1rem; color:var(--gold);
+  cursor:pointer; letter-spacing:2px; transition:all .25s; font-weight:700;
+  box-shadow:0 0 30px rgba(109,40,217,.4),0 0 60px rgba(109,40,217,.2); }
+.submit-btn:hover { transform:scale(1.05) translateY(-2px); box-shadow:0 0 50px rgba(245,197,24,.3),0 0 80px rgba(109,40,217,.4); border-color:var(--cyan); color:var(--cyan); }
+.submit-btn:active { transform:scale(.98); }
+.submit-hint { font-size:.75rem; color:var(--muted); letter-spacing:2px; font-family:'Orbitron',monospace; }
+
+/* RESULTS */
+#results { display:none; margin-top:36px; background:linear-gradient(135deg,rgba(11,19,45,.98),rgba(16,26,55,.95));
+  border:2px solid var(--gold); border-radius:22px; overflow:hidden; animation:fadeUp .5s ease;
+  box-shadow:0 0 60px rgba(245,197,24,.15); }
+.results-header { background:linear-gradient(90deg,rgba(109,40,217,.5),rgba(29,78,216,.4),transparent);
+  padding:28px 32px 22px; text-align:center; border-bottom:1px solid rgba(245,197,24,.3); }
+.results-rocket { font-size:3.5rem; display:block; margin-bottom:8px; }
+.results-title { font-family:'Orbitron',monospace; font-size:1.5rem; color:var(--gold); font-weight:900; letter-spacing:2px; }
+
+.score-ring-wrap { display:flex; justify-content:center; align-items:center; gap:40px; flex-wrap:wrap;
+  padding:28px 32px; border-bottom:1px solid var(--border); }
+.score-ring { position:relative; width:130px; height:130px; }
+.score-ring svg { position:absolute; inset:0; transform:rotate(-90deg); }
+.score-ring-text { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+.score-big { font-family:'Orbitron',monospace; font-size:2rem; font-weight:900; color:var(--gold); line-height:1; }
+.score-small { font-size:.65rem; color:var(--muted); letter-spacing:2px; margin-top:4px; }
+
+.stat-pills { display:flex; flex-direction:column; gap:12px; }
+.stat-pill { display:flex; align-items:center; gap:10px; background:rgba(255,255,255,.04); border-radius:10px; padding:10px 18px; min-width:180px; }
+.pill-icon { font-size:1.3rem; }
+.pill-num { font-family:'Orbitron',monospace; font-size:1.3rem; font-weight:700; }
+.pill-label { font-size:.8rem; color:var(--muted); letter-spacing:1px; }
+
+.breakdown { padding:24px 28px 28px; }
+.breakdown-title { font-family:'Orbitron',monospace; font-size:.85rem; color:var(--cyan); letter-spacing:2px;
+  margin-bottom:16px; display:flex; align-items:center; gap:10px; }
+.breakdown-title::after { content:''; flex:1; height:1px; background:linear-gradient(90deg,var(--cyan),transparent); }
+
+.mission-result { display:flex; align-items:center; gap:12px; padding:12px 16px; border-radius:10px;
+  margin-bottom:4px; border:1px solid var(--border); background:rgba(255,255,255,.02); flex-wrap:wrap; }
+.mr-icon { font-size:1.3rem; flex-shrink:0; }
+.mr-name { flex:1; font-weight:700; font-size:.88rem; min-width:140px; }
+.mr-score { font-family:'Orbitron',monospace; font-size:.85rem; font-weight:700; }
+.mr-bar-wrap { width:80px; height:6px; background:rgba(255,255,255,.08); border-radius:99px; overflow:hidden; }
+.mr-bar { height:100%; border-radius:99px; transition:width .6s ease .2s; }
+.mission-result.all-correct { border-color:rgba(0,255,136,.35); background:rgba(0,255,136,.05); }
+.mission-result.some-wrong  { border-color:rgba(255,136,0,.35); background:rgba(255,136,0,.04); }
+.mission-result.all-wrong   { border-color:rgba(255,51,85,.35); background:rgba(255,51,85,.05); }
+
+.wrong-detail { margin:0 0 12px 20px; padding:10px 16px; background:rgba(255,51,85,.08);
+  border-left:3px solid var(--red); border-radius:0 8px 8px 0; font-size:.78rem; color:#ffaabb; line-height:1.8; }
+.wrong-detail strong { color:var(--text); }
+.wrong-detail em { color:#ff7799; }
+.correct-answer-reveal { color:var(--green); font-weight:700; }
+
+.grade-banner { text-align:center; padding:20px; border-top:1px solid var(--border); }
+.grade-txt { font-family:'Orbitron',monospace; font-size:1.1rem; font-weight:900; letter-spacing:2px; }
+.retry-btn { display:inline-flex; align-items:center; gap:8px; margin-top:18px;
+  background:linear-gradient(135deg,rgba(0,229,255,.15),rgba(0,229,255,.05));
+  border:1px solid var(--cyan); border-radius:30px; padding:10px 30px;
+  font-family:'Orbitron',monospace; font-size:.75rem; color:var(--cyan);
+  cursor:pointer; letter-spacing:2px; transition:all .2s; }
+.retry-btn:hover { background:rgba(0,229,255,.2); transform:scale(1.04); }
+
+@media(max-width:620px){
+  .g3{grid-template-columns:repeat(2,1fr);}
+  .g2{grid-template-columns:1fr;}
+  .score-ring-wrap{gap:24px;}
+  .mr-name{min-width:0;}
+}
+</style>
+</head>
+<body>
+
+<canvas id="starCanvas"></canvas>
+<div id="cosmos"></div>
+
+<div class="wrap">
+
+<!-- HERO -->
+<div class="hero">
+  <span class="rocket-anim">🚀</span>
+  <div class="hero-title">SPACE GEOMETRY<br>ADVENTURE</div>
+  <div class="hero-sub">GRADE 2 · MISSION WORKSHEET SERIES</div>
+  <div class="cadet-badge">⭐ CADET TRAINING PROGRAM · K5 LEARNING ⭐</div>
+</div>
+
+<div class="progress-wrap">
+  <div class="progress-label">MISSION PROGRESS</div>
+  <div class="progress-track"><div class="progress-fill" id="pgFill"></div></div>
+  <div class="progress-num" id="pgNum">0 / 8</div>
+</div>
+
+<!-- ═══════════ MISSION 1 ═══════════ -->
+<div class="mission">
+  <div class="mission-head">
+    <span class="mission-icon">🪐</span>
+    <div>
+      <div class="mission-title">MISSION 1: NAME THE SHAPES</div>
+      <div class="mission-desc">TYPE THE NAME OF EACH 2D SHAPE — USE THE WORD BANK</div>
+    </div>
+    <div class="mission-tag">2D NAMES</div>
+  </div>
+  <div class="card">
+    <div class="g3">
+      <div class="shape-cell">
+        <svg width="68" height="68" viewBox="0 0 68 68"><rect x="4" y="4" width="60" height="60" fill="#ef4444" rx="3"/></svg>
+        <input class="ans-input" type="text" placeholder="?" data-answer="square" data-label="Red shape (square)">
+      </div>
+      <div class="shape-cell">
+        <svg width="68" height="68" viewBox="0 0 68 68"><rect x="4" y="16" width="60" height="36" fill="#60a5fa" rx="3"/></svg>
+        <input class="ans-input" type="text" placeholder="?" data-answer="rectangle" data-label="Blue wide shape (rectangle)">
+      </div>
+      <div class="shape-cell">
+        <svg width="68" height="68" viewBox="0 0 68 68"><polygon points="34,4 64,24 54,60 14,60 4,24" fill="#fbbf24"/></svg>
+        <input class="ans-input" type="text" placeholder="?" data-answer="pentagon" data-label="Gold 5-sided shape (pentagon)">
+      </div>
+      <div class="shape-cell">
+        <svg width="68" height="68" viewBox="0 0 68 68"><polygon points="34,4 61,19 61,49 34,64 7,49 7,19" fill="#4ade80"/></svg>
+        <input class="ans-input" type="text" placeholder="?" data-answer="hexagon" data-label="Green 6-sided shape (hexagon)">
+      </div>
+      <div class="shape-cell">
+        <svg width="68" height="68" viewBox="0 0 68 68"><polygon points="34,4 63,14 63,54 4,54 4,14" fill="#f97316"/></svg>
+        <input class="ans-input" type="text" placeholder="?" data-answer="octagon" data-label="Orange 8-sided shape (octagon)">
+      </div>
+      <div class="shape-cell">
+        <svg width="68" height="68" viewBox="0 0 68 68"><circle cx="34" cy="34" r="30" fill="#7c3aed"/></svg>
+        <input class="ans-input" type="text" placeholder="?" data-answer="circle" data-label="Purple round shape (circle)">
+      </div>
+      <div class="shape-cell">
+        <svg width="68" height="68" viewBox="0 0 68 68"><path d="M4,60 A30,30 0 0,1 64,60 Z" fill="#fbbf24"/></svg>
+        <input class="ans-input" type="text" placeholder="?" data-answer="semi circle" data-label="Half circle shape (semi circle)">
+      </div>
+      <div class="shape-cell">
+        <svg width="68" height="68" viewBox="0 0 68 68"><ellipse cx="34" cy="34" rx="32" ry="19" fill="#60a5fa"/></svg>
+        <input class="ans-input" type="text" placeholder="?" data-answer="oval" data-label="Egg-shaped (oval)">
+      </div>
+      <div class="shape-cell">
+        <svg width="68" height="68" viewBox="0 0 68 68"><polygon points="34,4 64,64 4,64" fill="#ef4444"/></svg>
+        <input class="ans-input" type="text" placeholder="?" data-answer="triangle" data-label="3-sided red shape (triangle)">
+      </div>
+    </div>
+    <div class="divider">✦</div>
+    <div class="word-bank" id="wb">
+      <span class="word-chip">Square</span><span class="word-chip">Rectangle</span>
+      <span class="word-chip">Hexagon</span><span class="word-chip">Pentagon</span>
+      <span class="word-chip">Circle</span><span class="word-chip">Oval</span>
+      <span class="word-chip">Octagon</span><span class="word-chip">Semi Circle</span>
+      <span class="word-chip">Triangle</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ MISSION 2 ═══════════ -->
+<div class="mission">
+  <div class="mission-head">
+    <span class="mission-icon">🌟</span>
+    <div>
+      <div class="mission-title">MISSION 2: IDENTIFY THE SHAPES</div>
+      <div class="mission-desc">CLICK THE CORRECT NAME — WRONG ANSWERS GLOW RED INSTANTLY</div>
+    </div>
+    <div class="mission-tag">IDENTIFY</div>
+  </div>
+  <div class="card">
+    <div class="g3">
+      <div class="id-cell" id="ic-m2q1">
+        <svg width="58" height="58"><circle cx="29" cy="29" r="26" fill="#60a5fa"/></svg>
+        <div class="choices">
+          <button class="choice" data-group="m2q1" data-correct="false">Rectangle</button>
+          <button class="choice" data-group="m2q1" data-correct="true">Circle</button>
+          <button class="choice" data-group="m2q1" data-correct="false">Triangle</button>
+        </div>
+      </div>
+      <div class="id-cell" id="ic-m2q2">
+        <svg width="58" height="58"><rect x="4" y="4" width="50" height="50" fill="#ef4444" rx="2"/></svg>
+        <div class="choices">
+          <button class="choice" data-group="m2q2" data-correct="false">Rectangle</button>
+          <button class="choice" data-group="m2q2" data-correct="true">Square</button>
+          <button class="choice" data-group="m2q2" data-correct="false">Circle</button>
+        </div>
+      </div>
+      <div class="id-cell" id="ic-m2q3">
+        <svg width="58" height="58"><polygon points="29,3 56,55 2,55" fill="#4ade80"/></svg>
+        <div class="choices">
+          <button class="choice" data-group="m2q3" data-correct="false">Square</button>
+          <button class="choice" data-group="m2q3" data-correct="false">Circle</button>
+          <button class="choice" data-group="m2q3" data-correct="true">Triangle</button>
+        </div>
+      </div>
+      <div class="id-cell" id="ic-m2q4">
+        <svg width="58" height="58"><rect x="3" y="14" width="52" height="30" fill="#f97316" rx="2"/></svg>
+        <div class="choices">
+          <button class="choice" data-group="m2q4" data-correct="false">Circle</button>
+          <button class="choice" data-group="m2q4" data-correct="true">Rectangle</button>
+          <button class="choice" data-group="m2q4" data-correct="false">Triangle</button>
+        </div>
+      </div>
+      <div class="id-cell" id="ic-m2q5">
+        <svg width="58" height="58"><circle cx="29" cy="29" r="26" fill="#7c3aed"/></svg>
+        <div class="choices">
+          <button class="choice" data-group="m2q5" data-correct="false">Rectangle</button>
+          <button class="choice" data-group="m2q5" data-correct="false">Square</button>
+          <button class="choice" data-group="m2q5" data-correct="true">Circle</button>
+        </div>
+      </div>
+      <div class="id-cell" id="ic-m2q6">
+        <svg width="58" height="58"><rect x="19" y="3" width="20" height="52" fill="#22d3ee" rx="2"/></svg>
+        <div class="choices">
+          <button class="choice" data-group="m2q6" data-correct="false">Square</button>
+          <button class="choice" data-group="m2q6" data-correct="true">Rectangle</button>
+          <button class="choice" data-group="m2q6" data-correct="false">Circle</button>
+        </div>
+      </div>
+      <div class="id-cell" id="ic-m2q7">
+        <svg width="58" height="58"><polygon points="44,8 56,50 10,50" fill="#ef4444"/></svg>
+        <div class="choices">
+          <button class="choice" data-group="m2q7" data-correct="true">Triangle</button>
+          <button class="choice" data-group="m2q7" data-correct="false">Rectangle</button>
+          <button class="choice" data-group="m2q7" data-correct="false">Circle</button>
+        </div>
+      </div>
+      <div class="id-cell" id="ic-m2q8">
+        <svg width="58" height="58"><rect x="7" y="7" width="44" height="44" fill="#3b82f6" rx="2"/></svg>
+        <div class="choices">
+          <button class="choice" data-group="m2q8" data-correct="false">Circle</button>
+          <button class="choice" data-group="m2q8" data-correct="true">Square</button>
+          <button class="choice" data-group="m2q8" data-correct="false">Triangle</button>
+        </div>
+      </div>
+      <div class="id-cell" id="ic-m2q9">
+        <svg width="58" height="58"><circle cx="29" cy="29" r="26" fill="#f97316"/></svg>
+        <div class="choices">
+          <button class="choice" data-group="m2q9" data-correct="false">Triangle</button>
+          <button class="choice" data-group="m2q9" data-correct="true">Circle</button>
+          <button class="choice" data-group="m2q9" data-correct="false">Square</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ MISSION 3 ═══════════ -->
+<div class="mission">
+  <div class="mission-head">
+    <span class="mission-icon">🛸</span>
+    <div>
+      <div class="mission-title">MISSION 3: COLOR THE SHAPES</div>
+      <div class="mission-desc">RECTANGLES=RED · PENTAGONS=BLUE · HEXAGONS=GREEN</div>
+    </div>
+    <div class="mission-tag">COLORING</div>
+  </div>
+  <div class="card">
+    <div class="color-badges">
+      <div class="c-badge"><div class="c-dot" style="background:#ef4444"></div>Rectangles = RED</div>
+      <div class="c-badge"><div class="c-dot" style="background:#3b82f6"></div>Pentagons = BLUE</div>
+      <div class="c-badge"><div class="c-dot" style="background:#22c55e"></div>Hexagons = GREEN</div>
+    </div>
+    <div class="g3">
+      <div class="id-cell" id="ic-m3q1">
+        <svg width="58" height="68"><rect x="16" y="3" width="26" height="62" fill="none" stroke="#94a3b8" stroke-width="2"/></svg>
+        <div class="choices">
+          <button class="choice" data-group="m3q1" data-correct="true" style="color:#ef4444;border-color:rgba(239,68,68,.4)">🔴 Rectangle</button>
+          <button class="choice" data-group="m3q1" data-correct="false">🔵 Pentagon</button>
+          <button class="choice" data-group="m3q1" data-correct="false">🟢 Hexagon</button>
+        </div>
+      </div>
+      <div class="id-cell" id="ic-m3q2">
+        <svg width="68" height="68"><polygon points="34,3 61,18 61,48 34,63 7,48 7,18" fill="none" stroke="#94a3b8" stroke-width="2"/></svg>
+        <div class="choices">
+          <button class="choice" data-group="m3q2" data-correct="false">🔴 Rectangle</button>
+          <button class="choice" data-group="m3q2" data-correct="false">🔵 Pentagon</button>
+          <button class="choice" data-group="m3q2" data-correct="true" style="color:#22c55e;border-color:rgba(34,197,94,.4)">🟢 Hexagon</button>
+        </div>
+      </div>
+      <div class="id-cell" id="ic-m3q3">
+        <svg width="68" height="68"><rect x="8" y="10" width="52" height="30" fill="none" stroke="#94a3b8" stroke-width="2" transform="rotate(18,34,34)"/></svg>
+        <div class="choices">
+          <button class="choice" data-group="m3q3" data-correct="true" style="color:#ef4444;border-color:rgba(239,68,68,.4)">🔴 Rectangle</button>
+          <button class="choice" data-group="m3q3" data-correct="false">🔵 Pentagon</button>
+          <button class="choice" data-group="m3q3" data-correct="false">🟢 Hexagon</button>
+        </div>
+      </div>
+      <div class="id-cell" id="ic-m3q4">
+        <svg width="68" height="68"><polygon points="34,4 64,26 53,60 15,60 4,26" fill="none" stroke="#94a3b8" stroke-width="2"/></svg>
+        <div class="choices">
+          <button class="choice" data-group="m3q4" data-correct="false">🔴 Rectangle</button>
+          <button class="choice" data-group="m3q4" data-correct="true" style="color:#3b82f6;border-color:rgba(59,130,246,.4)">🔵 Pentagon</button>
+          <button class="choice" data-group="m3q4" data-correct="false">🟢 Hexagon</button>
+        </div>
+      </div>
+      <div class="id-cell" id="ic-m3q5">
+        <svg width="68" height="68"><polygon points="34,14 48,20 48,42 34,48 20,42 20,20" fill="none" stroke="#94a3b8" stroke-width="2"/></svg>
+        <div class="choices">
+          <button class="choice" data-group="m3q5" data-correct="false">🔴 Rectangle</button>
+          <button class="choice" data-group="m3q5" data-correct="false">🔵 Pentagon</button>
+          <button class="choice" data-group="m3q5" data-correct="true" style="color:#22c55e;border-color:rgba(34,197,94,.4)">🟢 Hexagon</button>
+        </div>
+      </div>
+      <div class="id-cell" id="ic-m3q6">
+        <svg width="68" height="68"><polygon points="34,8 55,24 48,54 20,54 13,24" fill="none" stroke="#94a3b8" stroke-width="2"/></svg>
+        <div class="choices">
+          <button class="choice" data-group="m3q6" data-correct="false">🔴 Rectangle</button>
+          <button class="choice" data-group="m3q6" data-correct="true" style="color:#3b82f6;border-color:rgba(59,130,246,.4)">🔵 Pentagon</button>
+          <button class="choice" data-group="m3q6" data-correct="false">🟢 Hexagon</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ MISSION 4 ═══════════ -->
+<div class="mission">
+  <div class="mission-head">
+    <span class="mission-icon">⭐</span>
+    <div>
+      <div class="mission-title">MISSION 4: COUNTING EDGES & VERTICES</div>
+      <div class="mission-desc">FILL IN THE TABLE FOR EACH 2D SHAPE</div>
+    </div>
+    <div class="mission-tag">2D TABLE</div>
+  </div>
+  <div class="card">
+    <table class="sp-table">
+      <thead><tr><th>SHAPE</th><th>NAME</th><th>SIDES</th><th>VERTICES</th></tr></thead>
+      <tbody>
+        <tr><td><svg width="38" height="38"><polygon points="19,2 36,35 2,35" fill="#f97316"/></svg></td><td class="td-name">Triangle</td>
+          <td><input class="t-input" type="text" placeholder="?" data-answer="3" data-label="Triangle — sides"></td>
+          <td><input class="t-input" type="text" placeholder="?" data-answer="3" data-label="Triangle — vertices"></td></tr>
+        <tr><td><svg width="38" height="38"><rect x="4" y="4" width="30" height="30" fill="#3b82f6"/></svg></td><td class="td-name">Square</td>
+          <td><input class="t-input" type="text" placeholder="?" data-answer="4" data-label="Square — sides"></td>
+          <td><input class="t-input" type="text" placeholder="?" data-answer="4" data-label="Square — vertices"></td></tr>
+        <tr><td><svg width="38" height="38"><rect x="2" y="10" width="34" height="18" fill="#ef4444"/></svg></td><td class="td-name">Rectangle</td>
+          <td><input class="t-input" type="text" placeholder="?" data-answer="4" data-label="Rectangle — sides"></td>
+          <td><input class="t-input" type="text" placeholder="?" data-answer="4" data-label="Rectangle — vertices"></td></tr>
+        <tr><td><svg width="38" height="38"><polygon points="4,30 10,8 28,8 34,30" fill="#4ade80"/></svg></td><td class="td-name">Trapezoid</td>
+          <td><input class="t-input" type="text" placeholder="?" data-answer="4" data-label="Trapezoid — sides"></td>
+          <td><input class="t-input" type="text" placeholder="?" data-answer="4" data-label="Trapezoid — vertices"></td></tr>
+        <tr><td><svg width="38" height="38"><polygon points="8,32 2,14 22,8 36,26 14,32" fill="#60a5fa"/></svg></td><td class="td-name">Parallelogram</td>
+          <td><input class="t-input" type="text" placeholder="?" data-answer="4" data-label="Parallelogram — sides"></td>
+          <td><input class="t-input" type="text" placeholder="?" data-answer="4" data-label="Parallelogram — vertices"></td></tr>
+        <tr><td><svg width="38" height="38"><polygon points="19,2 34,12 29,30 9,30 4,12" fill="#ec4899"/></svg></td><td class="td-name">Pentagon</td>
+          <td><input class="t-input" type="text" placeholder="?" data-answer="5" data-label="Pentagon — sides"></td>
+          <td><input class="t-input" type="text" placeholder="?" data-answer="5" data-label="Pentagon — vertices"></td></tr>
+        <tr><td><svg width="38" height="38"><polygon points="19,2 32,10 32,26 19,34 6,26 6,10" fill="#fbbf24"/></svg></td><td class="td-name">Hexagon</td>
+          <td><input class="t-input" type="text" placeholder="?" data-answer="6" data-label="Hexagon — sides"></td>
+          <td><input class="t-input" type="text" placeholder="?" data-answer="6" data-label="Hexagon — vertices"></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ═══════════ MISSION 5 ═══════════ -->
+<div class="mission">
+  <div class="mission-head">
+    <span class="mission-icon">🌙</span>
+    <div>
+      <div class="mission-title">MISSION 5: COMPARE SHAPES</div>
+      <div class="mission-desc">CLICK THE SHAPE THAT MATCHES THE QUESTION</div>
+    </div>
+    <div class="mission-tag">COMPARE</div>
+  </div>
+  <div class="card">
+    <div class="g2">
+      <div class="compare-pair">
+        <div class="compare-q">🔺 MORE VERTICES — Circle vs Square</div>
+        <div class="compare-row">
+          <div class="c-shape" data-group="cp1" data-correct="false" data-label="Circle (0 vertices)">
+            <svg width="52" height="52"><circle cx="26" cy="26" r="23" fill="none" stroke="#94a3b8" stroke-width="2"/></svg>
+            <span class="c-label">Circle (0)</span>
+          </div>
+          <div class="vs">VS</div>
+          <div class="c-shape" data-group="cp1" data-correct="true" data-label="Square (4 vertices)">
+            <svg width="52" height="52"><rect x="6" y="6" width="40" height="40" fill="none" stroke="#94a3b8" stroke-width="2"/></svg>
+            <span class="c-label">Square (4)</span>
+          </div>
+        </div>
+      </div>
+      <div class="compare-pair">
+        <div class="compare-q">📐 MORE EDGES — Pentagon vs Hexagon</div>
+        <div class="compare-row">
+          <div class="c-shape" data-group="cp2" data-correct="false" data-label="Pentagon (5 edges)">
+            <svg width="52" height="52"><polygon points="26,3 46,18 39,44 13,44 6,18" fill="none" stroke="#94a3b8" stroke-width="2"/></svg>
+            <span class="c-label">Pentagon (5)</span>
+          </div>
+          <div class="vs">VS</div>
+          <div class="c-shape" data-group="cp2" data-correct="true" data-label="Hexagon (6 edges)">
+            <svg width="52" height="52"><polygon points="26,3 45,14 45,37 26,48 7,37 7,14" fill="none" stroke="#94a3b8" stroke-width="2"/></svg>
+            <span class="c-label">Hexagon (6)</span>
+          </div>
+        </div>
+      </div>
+      <div class="compare-pair">
+        <div class="compare-q">✨ FEWER VERTICES — Octagon vs Triangle</div>
+        <div class="compare-row">
+          <div class="c-shape" data-group="cp3" data-correct="false" data-label="Octagon (8 vertices)">
+            <svg width="52" height="52"><polygon points="26,3 42,10 48,26 42,42 26,48 10,42 4,26 10,10" fill="none" stroke="#94a3b8" stroke-width="2"/></svg>
+            <span class="c-label">Octagon (8)</span>
+          </div>
+          <div class="vs">VS</div>
+          <div class="c-shape" data-group="cp3" data-correct="true" data-label="Triangle (3 vertices)">
+            <svg width="52" height="52"><polygon points="26,4 50,48 2,48" fill="none" stroke="#94a3b8" stroke-width="2"/></svg>
+            <span class="c-label">Triangle (3)</span>
+          </div>
+        </div>
+      </div>
+      <div class="compare-pair">
+        <div class="compare-q">🌀 FEWER SIDES — Pentagon vs Triangle</div>
+        <div class="compare-row">
+          <div class="c-shape" data-group="cp4" data-correct="false" data-label="Pentagon (5 sides)">
+            <svg width="52" height="52"><polygon points="26,3 46,18 39,44 13,44 6,18" fill="none" stroke="#94a3b8" stroke-width="2"/></svg>
+            <span class="c-label">Pentagon (5)</span>
+          </div>
+          <div class="vs">VS</div>
+          <div class="c-shape" data-group="cp4" data-correct="true" data-label="Triangle (3 sides)">
+            <svg width="52" height="52"><polygon points="26,4 50,48 2,48" fill="none" stroke="#94a3b8" stroke-width="2"/></svg>
+            <span class="c-label">Triangle (3)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ MISSION 6 ═══════════ -->
+<div class="mission">
+  <div class="mission-head">
+    <span class="mission-icon">🪐</span>
+    <div>
+      <div class="mission-title">MISSION 6: IDENTIFY 3D SHAPES</div>
+      <div class="mission-desc">CONES 🔴 · SPHERES 🔵 · CYLINDERS 🟢 · CUBES 🟡</div>
+    </div>
+    <div class="mission-tag">3D SHAPES</div>
+  </div>
+  <div class="card">
+    <div class="g3">
+      <div class="id-cell">
+        <div style="font-size:2.8rem">🥫</div>
+        <div style="font-size:.7rem;color:var(--muted)">What shape am I?</div>
+        <div class="choices">
+          <button class="choice" data-group="m6q1" data-correct="true">🟢 Cylinder</button>
+          <button class="choice" data-group="m6q1" data-correct="false">🔴 Cone</button>
+          <button class="choice" data-group="m6q1" data-correct="false">🟡 Cube</button>
+        </div>
+      </div>
+      <div class="id-cell">
+        <div style="font-size:2.8rem">🍦</div>
+        <div style="font-size:.7rem;color:var(--muted)">What shape am I?</div>
+        <div class="choices">
+          <button class="choice" data-group="m6q2" data-correct="false">🔵 Sphere</button>
+          <button class="choice" data-group="m6q2" data-correct="true">🔴 Cone</button>
+          <button class="choice" data-group="m6q2" data-correct="false">🟡 Cube</button>
+        </div>
+      </div>
+      <div class="id-cell">
+        <div style="font-size:2.8rem">🎲</div>
+        <div style="font-size:.7rem;color:var(--muted)">What shape am I?</div>
+        <div class="choices">
+          <button class="choice" data-group="m6q3" data-correct="false">🔴 Cone</button>
+          <button class="choice" data-group="m6q3" data-correct="false">🔵 Sphere</button>
+          <button class="choice" data-group="m6q3" data-correct="true">🟡 Cube</button>
+        </div>
+      </div>
+      <div class="id-cell">
+        <div style="font-size:2.8rem">🏀</div>
+        <div style="font-size:.7rem;color:var(--muted)">What shape am I?</div>
+        <div class="choices">
+          <button class="choice" data-group="m6q4" data-correct="false">🔴 Cone</button>
+          <button class="choice" data-group="m6q4" data-correct="true">🔵 Sphere</button>
+          <button class="choice" data-group="m6q4" data-correct="false">🟢 Cylinder</button>
+        </div>
+      </div>
+      <div class="id-cell">
+        <div style="font-size:2.8rem">🎪</div>
+        <div style="font-size:.7rem;color:var(--muted)">What shape am I?</div>
+        <div class="choices">
+          <button class="choice" data-group="m6q5" data-correct="true">🔴 Cone</button>
+          <button class="choice" data-group="m6q5" data-correct="false">🔵 Sphere</button>
+          <button class="choice" data-group="m6q5" data-correct="false">🟢 Cylinder</button>
+        </div>
+      </div>
+      <div class="id-cell">
+        <div style="font-size:2.8rem">📦</div>
+        <div style="font-size:.7rem;color:var(--muted)">What shape am I?</div>
+        <div class="choices">
+          <button class="choice" data-group="m6q6" data-correct="false">🔴 Cone</button>
+          <button class="choice" data-group="m6q6" data-correct="false">🟢 Cylinder</button>
+          <button class="choice" data-group="m6q6" data-correct="true">🟡 Cube</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ MISSION 7 ═══════════ -->
+<div class="mission">
+  <div class="mission-head">
+    <span class="mission-icon">🌌</span>
+    <div>
+      <div class="mission-title">MISSION 7: MATCH TO REAL OBJECTS</div>
+      <div class="mission-desc">CLICK THE SHAPE THAT BEST MATCHES THE OBJECT</div>
+    </div>
+    <div class="mission-tag">REAL WORLD</div>
+  </div>
+  <div class="card">
+    <div class="g3">
+      <div class="id-cell">
+        <div style="font-size:2.8rem">🚦</div>
+        <div class="choices">
+          <button class="choice" data-group="m7q1" data-correct="false">Cone</button>
+          <button class="choice" data-group="m7q1" data-correct="true">Cylinder</button>
+          <button class="choice" data-group="m7q1" data-correct="false">Cube</button>
+        </div>
+      </div>
+      <div class="id-cell">
+        <div style="font-size:2.8rem">🌍</div>
+        <div class="choices">
+          <button class="choice" data-group="m7q2" data-correct="true">Sphere</button>
+          <button class="choice" data-group="m7q2" data-correct="false">Cone</button>
+          <button class="choice" data-group="m7q2" data-correct="false">Cylinder</button>
+        </div>
+      </div>
+      <div class="id-cell">
+        <div style="font-size:2.8rem">🎂</div>
+        <div class="choices">
+          <button class="choice" data-group="m7q3" data-correct="false">Cone</button>
+          <button class="choice" data-group="m7q3" data-correct="true">Cylinder</button>
+          <button class="choice" data-group="m7q3" data-correct="false">Cube</button>
+        </div>
+      </div>
+      <div class="id-cell">
+        <div style="font-size:2.8rem">🎩</div>
+        <div class="choices">
+          <button class="choice" data-group="m7q4" data-correct="true">Cone</button>
+          <button class="choice" data-group="m7q4" data-correct="false">Sphere</button>
+          <button class="choice" data-group="m7q4" data-correct="false">Cylinder</button>
+        </div>
+      </div>
+      <div class="id-cell">
+        <div style="font-size:2.8rem">📦</div>
+        <div class="choices">
+          <button class="choice" data-group="m7q5" data-correct="false">Cone</button>
+          <button class="choice" data-group="m7q5" data-correct="true">Cube</button>
+          <button class="choice" data-group="m7q5" data-correct="false">Cylinder</button>
+        </div>
+      </div>
+      <div class="id-cell">
+        <div style="font-size:2.8rem">🍭</div>
+        <div class="choices">
+          <button class="choice" data-group="m7q6" data-correct="true">Sphere</button>
+          <button class="choice" data-group="m7q6" data-correct="false">Cone</button>
+          <button class="choice" data-group="m7q6" data-correct="false">Cube</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ MISSION 8 ═══════════ -->
+<div class="mission">
+  <div class="mission-head">
+    <span class="mission-icon">🔭</span>
+    <div>
+      <div class="mission-title">MISSION 8: 3D FACES, EDGES & VERTICES</div>
+      <div class="mission-desc">FILL IN THE TABLE FOR EACH 3D SHAPE</div>
+    </div>
+    <div class="mission-tag">3D TABLE</div>
+  </div>
+  <div class="card">
+    <table class="sp-table">
+      <thead><tr><th>SHAPE</th><th>NAME</th><th>FACES</th><th>EDGES</th><th>VERTICES</th></tr></thead>
+      <tbody>
+        <tr><td style="font-size:1.5rem">🔺</td><td class="td-name">Triangular Pyramid</td>
+          <td><input class="t-input" type="text" placeholder="?" data-answer="4"  data-label="Tri.Pyramid — faces"></td>
+          <td><input class="t-input" type="text" placeholder="?" data-answer="6"  data-label="Tri.Pyramid — edges"></td>
+          <td><input class="t-input" type="text" placeholder="?" data-answer="4"  data-label="Tri.Pyramid — vertices"></td></tr>
+        <tr><td style="font-size:1.5rem">⛺</td><td class="td-name">Square Pyramid</td>
+          <td><input class="t-input" type="text" placeholder="?" data-answer="5"  data-label="Sq.Pyramid — faces"></td>
+          <td><input class="t-input" type="text" placeholder="?" data-answer="8"  data-label="Sq.Pyramid — edges"></td>
+          <td><input class="t-input" type="text" placeholder="?" data-answer="5"  data-label="Sq.Pyramid — vertices"></td></tr>
+        <tr><td style="font-size:1.5rem">🎲</td><td class="td-name">Cube</td>
+          <td><input class="t-input" type="text" placeholder="?" data-answer="6"  data-label="Cube — faces"></td>
+          <td><input class="t-input" type="text" placeholder="?" data-answer="12" data-label="Cube — edges"></td>
+          <td><input class="t-input" type="text" placeholder="?" data-answer="8"  data-label="Cube — vertices"></td></tr>
+        <tr><td style="font-size:1.5rem">📦</td><td class="td-name">Cuboid</td>
+          <td><input class="t-input" type="text" placeholder="?" data-answer="6"  data-label="Cuboid — faces"></td>
+          <td><input class="t-input" type="text" placeholder="?" data-answer="12" data-label="Cuboid — edges"></td>
+          <td><input class="t-input" type="text" placeholder="?" data-answer="8"  data-label="Cuboid — vertices"></td></tr>
+        <tr><td style="font-size:1.5rem">🔷</td><td class="td-name">Triangular Prism</td>
+          <td><input class="t-input" type="text" placeholder="?" data-answer="5"  data-label="Tri.Prism — faces"></td>
+          <td><input class="t-input" type="text" placeholder="?" data-answer="9"  data-label="Tri.Prism — edges"></td>
+          <td><input class="t-input" type="text" placeholder="?" data-answer="6"  data-label="Tri.Prism — vertices"></td></tr>
+        <tr><td style="font-size:1.5rem">🏛️</td><td class="td-name">Pentagonal Prism</td>
+          <td><input class="t-input" type="text" placeholder="?" data-answer="7"  data-label="Pent.Prism — faces"></td>
+          <td><input class="t-input" type="text" placeholder="?" data-answer="15" data-label="Pent.Prism — edges"></td>
+          <td><input class="t-input" type="text" placeholder="?" data-answer="10" data-label="Pent.Prism — vertices"></td></tr>
+        <tr><td style="font-size:1.5rem">⬡</td><td class="td-name">Hexagonal Prism</td>
+          <td><input class="t-input" type="text" placeholder="?" data-answer="8"  data-label="Hex.Prism — faces"></td>
+          <td><input class="t-input" type="text" placeholder="?" data-answer="18" data-label="Hex.Prism — edges"></td>
+          <td><input class="t-input" type="text" placeholder="?" data-answer="12" data-label="Hex.Prism — vertices"></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ═══════════ SUBMIT ═══════════ -->
+<div class="submit-zone">
+  <div class="submit-hint">✦ COMPLETED ALL 8 MISSIONS? LAUNCH YOUR RESULTS BELOW ✦</div>
+  <button class="submit-btn" id="submitBtn" onclick="submitAll()">🚀 SUBMIT MISSION REPORT</button>
+</div>
+
+<!-- ═══════════ RESULTS ═══════════ -->
+<div id="results">
+  <div class="results-header">
+    <span class="results-rocket" id="resultsEmoji">🚀</span>
+    <div class="results-title" id="resultsTitle">MISSION COMPLETE!</div>
+    <div style="font-size:.8rem;color:var(--muted);margin-top:6px;letter-spacing:2px;font-family:'Orbitron',monospace" id="resultsSubtitle"></div>
+  </div>
+
+  <div class="score-ring-wrap">
+    <div class="score-ring">
+      <svg viewBox="0 0 120 120" width="130" height="130">
+        <circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="10"/>
+        <circle cx="60" cy="60" r="52" fill="none" stroke="url(#ringGrad)" stroke-width="10"
+          stroke-linecap="round" stroke-dasharray="326.7" id="ringCircle" stroke-dashoffset="326.7"/>
+        <defs>
+          <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#00e5ff"/>
+            <stop offset="100%" stop-color="#a855f7"/>
+          </linearGradient>
+        </defs>
+      </svg>
+      <div class="score-ring-text">
+        <span class="score-big" id="scorePct">0%</span>
+        <span class="score-small">SCORE</span>
+      </div>
+    </div>
+    <div class="stat-pills">
+      <div class="stat-pill" style="border:1px solid rgba(0,255,136,.3)">
+        <span class="pill-icon">✅</span>
+        <div><div class="pill-num" id="statCorrect" style="color:var(--green)">0</div><div class="pill-label">CORRECT</div></div>
+      </div>
+      <div class="stat-pill" style="border:1px solid rgba(255,51,85,.3)">
+        <span class="pill-icon">❌</span>
+        <div><div class="pill-num" id="statWrong" style="color:var(--red)">0</div><div class="pill-label">WRONG / MISSED</div></div>
+      </div>
+      <div class="stat-pill" style="border:1px solid rgba(245,197,24,.3)">
+        <span class="pill-icon">📋</span>
+        <div><div class="pill-num" id="statTotal" style="color:var(--gold)">0</div><div class="pill-label">TOTAL QUESTIONS</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="breakdown">
+    <div class="breakdown-title">MISSION-BY-MISSION BREAKDOWN</div>
+    <div id="breakdownList"></div>
+  </div>
+
+  <div class="grade-banner">
+    <div class="grade-txt" id="gradeTxt"></div>
+    <br>
+    <button class="retry-btn" onclick="retryAll()">🔄 RETRY ALL MISSIONS</button>
+  </div>
+</div>
+
+</div><!-- /wrap -->
+
+<script>
+// ── STARS ──
+(function(){
+  const canvas = document.getElementById('starCanvas');
+  const ctx = canvas.getContext('2d');
+  let W, H, stars = [];
+  function resize(){
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = Math.max(document.body.scrollHeight, window.innerHeight);
+    stars = Array.from({length:280},()=>({
+      x:Math.random()*W, y:Math.random()*H,
+      r:Math.random()*1.8+.2, o:Math.random()*.8+.2, s:Math.random()*2+1
+    }));
+  }
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    const t = Date.now()/1000;
+    stars.forEach(s=>{
+      ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+      ctx.fillStyle=`rgba(255,255,255,${Math.max(.05,s.o+Math.sin(t/s.s)*.15)})`;
+      ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+  window.addEventListener('resize',()=>{resize();});
+  resize(); draw();
+})();
+
+// ── WORD BANK ──
+let focusedInput = null;
+document.querySelectorAll('.ans-input').forEach(el=>el.addEventListener('focus',()=>focusedInput=el));
+document.getElementById('wb').addEventListener('click',e=>{
+  if(e.target.classList.contains('word-chip')&&focusedInput&&!focusedInput.readOnly){
+    focusedInput.value=e.target.textContent;
+    focusedInput.focus();
+  }
+});
+
+// ── HELPERS ──
+function norm(s){ return s.toLowerCase().trim().replace(/\s+/g,''); }
+
+function getAnsweredGroups(selector){
+  const groups = new Set([...document.querySelectorAll(selector)].map(b=>b.dataset.group));
+  const done = new Set();
+  groups.forEach(g=>{
+    if([...document.querySelectorAll(`${selector}[data-group="${g}"]`)].some(b=>b.classList.contains('correct')))
+      done.add(g);
+  });
+  return { groups, done };
+}
+
+function updateProgress(){
+  const cg = getAnsweredGroups('.choice');
+  const cs = getAnsweredGroups('.c-shape');
+  const totalGroups = cg.groups.size + cs.groups.size;
+  const doneGroups  = cg.done.size  + cs.done.size;
+  const pct = totalGroups ? doneGroups/totalGroups : 0;
+  document.getElementById('pgFill').style.width = (pct*100)+'%';
+  const mDone = Math.round(pct*8);
+  document.getElementById('pgNum').textContent = mDone+' / 8';
+}
+
+// ── CHOICE BUTTONS — immediate feedback ──
+document.querySelectorAll('.choice').forEach(btn=>{
+  btn.addEventListener('click',function(){
+    const g = this.dataset.group;
+    const siblings = [...document.querySelectorAll(`.choice[data-group="${g}"]`)];
+    if(siblings.some(b=>b.classList.contains('correct'))||this.classList.contains('locked')) return;
+    if(this.dataset.correct==='true'){
+      this.classList.add('correct','locked');
+      siblings.forEach(b=>b.classList.add('locked'));
+      const cell = this.closest('.id-cell');
+      if(cell) cell.classList.add('answered-correct');
+      updateProgress();
+    } else {
+      this.classList.add('wrong');
+      setTimeout(()=>this.classList.remove('wrong'),600);
+    }
+  });
+});
+
+// ── COMPARE — immediate feedback ──
+document.querySelectorAll('.c-shape').forEach(el=>{
+  el.addEventListener('click',function(){
+    const g = this.dataset.group;
+    const siblings = [...document.querySelectorAll(`.c-shape[data-group="${g}"]`)];
+    if(siblings.some(b=>b.classList.contains('correct'))||this.classList.contains('locked')) return;
+    if(this.dataset.correct==='true'){
+      this.classList.add('correct','locked');
+      siblings.forEach(b=>b.classList.add('locked'));
+      updateProgress();
+    } else {
+      this.classList.add('wrong');
+      setTimeout(()=>this.classList.remove('wrong'),600);
+    }
+  });
+});
+
+// ── SUBMIT ──
+function submitAll(){
+  // Lock everything
+  document.querySelectorAll('.choice,.c-shape').forEach(el=>el.classList.add('locked'));
+
+  // Reveal correct for unanswered choice groups
+  new Set([...document.querySelectorAll('.choice')].map(b=>b.dataset.group)).forEach(g=>{
+    const btns = [...document.querySelectorAll(`.choice[data-group="${g}"]`)];
+    if(!btns.some(b=>b.classList.contains('correct'))){
+      const cb = btns.find(b=>b.dataset.correct==='true');
+      if(cb) cb.classList.add('reveal-correct');
+    }
+  });
+  new Set([...document.querySelectorAll('.c-shape')].map(b=>b.dataset.group)).forEach(g=>{
+    const els = [...document.querySelectorAll(`.c-shape[data-group="${g}"]`)];
+    if(!els.some(b=>b.classList.contains('correct'))){
+      const ce = els.find(b=>b.dataset.correct==='true');
+      if(ce) ce.classList.add('reveal-correct');
+    }
+  });
+
+  // Grade text inputs
+  document.querySelectorAll('.ans-input,.t-input').forEach(inp=>{
+    inp.readOnly = true;
+    inp.classList.add('locked');
+    const ans = norm(inp.dataset.answer);
+    const val = norm(inp.value.replace(/^—\s*|\s*—\s*/g,''));
+    if(val===ans){ inp.classList.add('correct'); }
+    else { inp.classList.add('wrong'); if(!inp.value.trim()) inp.value='? ('+inp.dataset.answer+')'; }
+  });
+
+  const res = calculateResults();
+  showResults(res);
+  setTimeout(()=>document.getElementById('results').scrollIntoView({behavior:'smooth',block:'start'}),200);
+}
+
+// ── CALCULATE ──
+function calculateResults(){
+  const missions=[
+    {name:'Mission 1 — Name the 2D Shapes', icon:'🪐', qs:[]},
+    {name:'Mission 2 — Identify 2D Shapes', icon:'🌟', qs:[]},
+    {name:'Mission 3 — Color the Shapes',   icon:'🛸', qs:[]},
+    {name:'Mission 4 — 2D Edges & Vertices',icon:'⭐', qs:[]},
+    {name:'Mission 5 — Compare 2D Shapes',  icon:'🌙', qs:[]},
+    {name:'Mission 6 — Identify 3D Shapes', icon:'🪐', qs:[]},
+    {name:'Mission 7 — Match Real Objects', icon:'🌌', qs:[]},
+    {name:'Mission 8 — 3D Faces, Edges & Vertices',icon:'🔭',qs:[]},
+  ];
+
+  // M1 — ans-inputs
+  const m1labels=['Square','Rectangle','Pentagon','Hexagon','Octagon','Circle','Semi Circle','Oval','Triangle'];
+  document.querySelectorAll('.ans-input').forEach((inp,i)=>{
+    const ans=inp.dataset.answer;
+    const raw=inp.value.replace(/\?\s*\(.*?\)/g,'').trim();
+    const ok=norm(raw)===norm(ans);
+    missions[0].qs.push({label:m1labels[i]||inp.dataset.label,ok,given:raw||'(blank)',expected:ans});
+  });
+
+  // Helper for choice groups
+  function gradeChoiceGroups(groupIds,mIdx,labels){
+    groupIds.forEach((g,i)=>{
+      const btns=[...document.querySelectorAll(`.choice[data-group="${g}"]`)];
+      const ok=btns.some(b=>b.classList.contains('correct'));
+      const correctBtn=btns.find(b=>b.dataset.correct==='true');
+      const chosenBtn=btns.find(b=>b.classList.contains('correct')||b.classList.contains('reveal-correct'));
+      missions[mIdx].qs.push({
+        label:labels[i]||g, ok,
+        given:ok?(correctBtn?correctBtn.textContent.trim():'?'):'(not answered correctly)',
+        expected:correctBtn?correctBtn.textContent.trim():'?'
+      });
+    });
+  }
+
+  gradeChoiceGroups(['m2q1','m2q2','m2q3','m2q4','m2q5','m2q6','m2q7','m2q8','m2q9'],1,
+    ['Blue circle','Red square','Green triangle','Orange rectangle','Purple circle','Tall cyan rectangle','Red right triangle','Blue square','Orange circle']);
+
+  gradeChoiceGroups(['m3q1','m3q2','m3q3','m3q4','m3q5','m3q6'],2,
+    ['Tall rectangle','6-sided hexagon','Tilted rectangle','Large pentagon','Small hexagon','Medium pentagon']);
+
+  // M4 — t-inputs (first 14)
+  const allT=[...document.querySelectorAll('.t-input')];
+  allT.slice(0,14).forEach(inp=>{
+    const ans=inp.dataset.answer;
+    const raw=inp.value.replace(/\?\s*\(.*?\)/g,'').trim();
+    const ok=norm(raw)===norm(ans);
+    missions[3].qs.push({label:inp.dataset.label,ok,given:raw||'(blank)',expected:ans});
+  });
+
+  // M5 — compare shapes
+  [['cp1','More vertices — Circle vs Square'],['cp2','More edges — Pentagon vs Hexagon'],
+   ['cp3','Fewer vertices — Octagon vs Triangle'],['cp4','Fewer sides — Pentagon vs Triangle']].forEach(([g,lbl])=>{
+    const els=[...document.querySelectorAll(`.c-shape[data-group="${g}"]`)];
+    const ok=els.some(b=>b.classList.contains('correct'));
+    const ce=els.find(b=>b.dataset.correct==='true');
+    missions[4].qs.push({label:lbl,ok,
+      given:ok?(ce?ce.dataset.label:'?'):'(wrong or missed)',
+      expected:ce?ce.dataset.label:'?'});
+  });
+
+  gradeChoiceGroups(['m6q1','m6q2','m6q3','m6q4','m6q5','m6q6'],5,
+    ['Can 🥫','Ice cream 🍦','Dice 🎲','Basketball 🏀','Tent 🎪','Box 📦']);
+
+  gradeChoiceGroups(['m7q1','m7q2','m7q3','m7q4','m7q5','m7q6'],6,
+    ['Traffic light 🚦','Earth 🌍','Cake 🎂','Hat 🎩','Box 📦','Lollipop 🍭']);
+
+  // M8 — last 21 t-inputs
+  allT.slice(14).forEach(inp=>{
+    const ans=inp.dataset.answer;
+    const raw=inp.value.replace(/\?\s*\(.*?\)/g,'').trim();
+    const ok=norm(raw)===norm(ans);
+    missions[7].qs.push({label:inp.dataset.label,ok,given:raw||'(blank)',expected:ans});
+  });
+
+  let totalCorrect=0,totalWrong=0,totalQ=0;
+  missions.forEach(m=>{
+    m.correct=m.qs.filter(q=>q.ok).length;
+    m.wrong=m.qs.filter(q=>!q.ok).length;
+    m.total=m.qs.length;
+    totalCorrect+=m.correct; totalWrong+=m.wrong; totalQ+=m.total;
+  });
+  return {missions,totalCorrect,totalWrong,totalQ};
+}
+
+// ── SHOW RESULTS ──
+function showResults({missions,totalCorrect,totalWrong,totalQ}){
+  document.getElementById('results').style.display='block';
+  const pct=totalQ?Math.round(totalCorrect/totalQ*100):0;
+  document.getElementById('scorePct').textContent=pct+'%';
+  document.getElementById('statCorrect').textContent=totalCorrect;
+  document.getElementById('statWrong').textContent=totalWrong;
+  document.getElementById('statTotal').textContent=totalQ;
+
+  // Ring
+  const offset=326.7-(pct/100)*326.7;
+  const ring=document.getElementById('ringCircle');
+  setTimeout(()=>{ring.style.transition='stroke-dashoffset 1.3s ease';ring.style.strokeDashoffset=offset;},300);
+
+  // Grade
+  let emoji,title,sub;
+  if(pct===100){emoji='🏆';title='PERFECT SCORE — SPACE COMMANDER!';sub='FLAWLESS! YOU GOT EVERYTHING RIGHT!';}
+  else if(pct>=90){emoji='🌟';title='OUTSTANDING CADET!';sub='NEARLY PERFECT — INCREDIBLE WORK!';}
+  else if(pct>=75){emoji='😄';title='GREAT JOB, EXPLORER!';sub='STRONG SCORE — KEEP UP THE GREAT WORK!';}
+  else if(pct>=60){emoji='🙂';title='GOOD EFFORT, CADET!';sub='GOOD START — REVIEW YOUR MISTAKES AND TRY AGAIN!';}
+  else if(pct>=40){emoji='😐';title='KEEP TRAINING, EXPLORER!';sub='PRACTICE MORE — YOU CAN IMPROVE!';}
+  else{emoji='😬';title='MISSION NEEDS RETRY!';sub='REVIEW YOUR NOTES AND TRY AGAIN!';}
+
+  document.getElementById('resultsEmoji').textContent=emoji;
+  document.getElementById('resultsTitle').textContent=`${pct}% — ${totalCorrect} of ${totalQ} CORRECT`;
+  document.getElementById('resultsSubtitle').textContent=sub;
+
+  const gradeCol=pct>=75?'var(--gold)':pct>=50?'var(--orange)':'var(--red)';
+  document.getElementById('gradeTxt').textContent=`${emoji} ${title}`;
+  document.getElementById('gradeTxt').style.color=gradeCol;
+
+  // Breakdown list
+  const list=document.getElementById('breakdownList');
+  list.innerHTML='';
+  missions.forEach(m=>{
+    const pctM=m.total?Math.round(m.correct/m.total*100):0;
+    const cls=m.wrong===0?'all-correct':m.correct===0?'all-wrong':'some-wrong';
+    const col=m.wrong===0?'var(--green)':m.correct===0?'var(--red)':'var(--orange)';
+
+    const wrongQs=m.qs.filter(q=>!q.ok);
+    const wrongHtml=wrongQs.length===0?'':
+      `<div class="wrong-detail">${wrongQs.map(q=>
+        `<div>❌ <strong>${q.label}</strong> &nbsp;→&nbsp; You wrote: <em>${q.given}</em> &nbsp;·&nbsp; Correct answer: <span class="correct-answer-reveal">${q.expected}</span></div>`
+      ).join('')}</div>`;
+
+    list.innerHTML+=`
+      <div class="mission-result ${cls}">
+        <span class="mr-icon">${m.icon}</span>
+        <div class="mr-name">${m.name}</div>
+        <div class="mr-bar-wrap"><div class="mr-bar" style="width:${pctM}%;background:${col}"></div></div>
+        <div class="mr-score" style="color:${col}">${m.correct} / ${m.total}</div>
+      </div>${wrongHtml}`;
+  });
+
+  if(pct>=80) celebrate();
+}
+
+// ── CONFETTI ──
+function celebrate(){
+  const items=['🎉','⭐','🚀','🌟','✨','🪐','💫','🛸'];
+  for(let i=0;i<45;i++){
+    const el=document.createElement('div');
+    el.textContent=items[Math.floor(Math.random()*items.length)];
+    const delay=Math.random()*3;
+    el.style.cssText=`position:fixed;left:${Math.random()*100}vw;top:-60px;font-size:${1+Math.random()*2}rem;
+      z-index:9999;pointer-events:none;
+      animation:confettiFall ${2+Math.random()*3}s ease-in forwards;
+      animation-delay:${delay}s;`;
+    document.body.appendChild(el);
+    setTimeout(()=>el.remove(),(delay+5)*1000);
+  }
+}
+const s=document.createElement('style');
+s.textContent=`@keyframes confettiFall{to{top:110vh;transform:rotate(720deg);opacity:0;}}`;
+document.head.appendChild(s);
+
+// ── RETRY ──
+function retryAll(){
+  document.querySelectorAll('.ans-input,.t-input').forEach(inp=>{
+    inp.value=''; inp.readOnly=false;
+    inp.classList.remove('correct','wrong','locked');
+  });
+  document.querySelectorAll('.choice').forEach(b=>b.classList.remove('correct','wrong','reveal-correct','locked'));
+  document.querySelectorAll('.c-shape').forEach(e=>e.classList.remove('correct','wrong','reveal-correct','locked'));
+  document.querySelectorAll('.id-cell').forEach(c=>c.classList.remove('answered-correct','answered-wrong'));
+  document.getElementById('results').style.display='none';
+  document.getElementById('pgFill').style.width='0%';
+  document.getElementById('pgNum').textContent='0 / 8';
+  document.getElementById('ringCircle').style.transition='none';
+  document.getElementById('ringCircle').style.strokeDashoffset='326.7';
+  focusedInput=null;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+</body>
+</html>
